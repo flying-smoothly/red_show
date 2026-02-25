@@ -1,19 +1,36 @@
 import re
+import os
 import serial
 import time
 import firebase_admin
 from firebase_admin import credentials, db
 
-# Firebase 초기화 (이미 초기화된 경우 재초기화 방지)
-if not firebase_admin._apps:
-    cred = credentials.Certificate(r"C:\Users\STORY\Desktop\필요한 파이썬 코드\zero-rbiz-45576-firebase-adminsdk-a5lp1-c1b58ea507.json")
+FIREBASE_CREDENTIALS_PATH = os.getenv("FIREBASE_CREDENTIALS_PATH")
+FIREBASE_DATABASE_URL = os.getenv("FIREBASE_DATABASE_URL")
+SERIAL_PORT = os.getenv("SERIAL_PORT", "COM8")
+
+
+def initialize_firebase():
+    """환경 변수 기반으로 Firebase 앱을 초기화한다."""
+    if firebase_admin._apps:
+        return
+
+    if not FIREBASE_CREDENTIALS_PATH or not FIREBASE_DATABASE_URL:
+        raise ValueError(
+            "FIREBASE_CREDENTIALS_PATH와 FIREBASE_DATABASE_URL 환경 변수를 설정해야 합니다."
+        )
+
+    cred = credentials.Certificate(FIREBASE_CREDENTIALS_PATH)
     firebase_admin.initialize_app(cred, {
-        'databaseURL': 'https://zero-rbiz-45576-default-rtdb.firebaseio.com/'
+        'databaseURL': FIREBASE_DATABASE_URL
     })
 
+
+initialize_firebase()
+
 # 시리얼 통신 설정
-py_serial = serial.Serial(
-    port='COM8',
+py_serial = serial.Serial(␊
+    port=SERIAL_PORT,
     baudrate=9600,
     timeout=1
 )
@@ -111,4 +128,5 @@ if ingredients_data:
 
     distribute_liquid(liquid_volumes, 500)
 else:
+
     print("Firebase에서 데이터를 가져오지 못했습니다.")
